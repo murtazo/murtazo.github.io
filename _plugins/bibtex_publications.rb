@@ -237,9 +237,10 @@ module BibtexPublications
 
     def item(entry)
       year = entry["year"].to_s[/\d{4}/]
-      month = month_of(entry, year)
+      exact = entry["date"].to_s.strip[/\A\d{4}-\d{2}-\d{2}\z/]
+      month = exact ? exact[5, 2].to_i : month_of(entry, year)
       {
-        "date" => format("%s-%02d-01", year, month || 1),
+        "date" => exact || format("%s-%02d-01", year, month || 1),
         "when" => month ? "#{MONTHS[month - 1]} #{year}" : year,
         "html" => html(entry)
       }
